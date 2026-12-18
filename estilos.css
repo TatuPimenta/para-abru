@@ -47,7 +47,6 @@ button { font: inherit; }
 #carta.activa { justify-content: flex-start; }
 .carta { max-width: 620px; width: 100%; padding-top: 32px; }
 .carta p { margin: 0 0 20px; }
-.carta #parrafos p:first-child { font-size: 22px; line-height: 1.45; }
 .carta #despedida { font-weight: 700; }
 .carta .firma {
   font-stretch: 125%; font-weight: 800; font-size: 40px; color: var(--rojo); margin-top: 8px;
