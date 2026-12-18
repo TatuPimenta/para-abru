@@ -28,20 +28,51 @@
     img.src = "fotos/" + f.archivo;
   }
   function mostrar(id) {
+    if (id !== "carta") {
+      document.querySelectorAll(".reproductor").forEach((r) => (r.innerHTML = ""));
+      document.querySelectorAll(".cancion").forEach((b) => b.classList.remove("sonando"));
+    }
     document.querySelectorAll(".pantalla").forEach((p) => p.classList.toggle("activa", p.id === id));
     window.scrollTo(0, 0);
   }
-  function lluviaCorazones(n = 24) {
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement("span");
-      c.className = "corazon"; c.textContent = "♥";
-      c.style.left = Math.random() * 100 + "vw";
-      c.style.fontSize = 14 + Math.random() * 26 + "px";
-      c.style.animationDuration = 3 + Math.random() * 3 + "s";
-      c.style.animationDelay = Math.random() * 1.5 + "s";
-      document.body.appendChild(c);
-      setTimeout(() => c.remove(), 8000);
-    }
+  // ---------- sonidos (generados por el navegador, sin archivos) ----------
+  let audio = null, mudo = false;
+  try { mudo = localStorage.getItem("mudo") === "1"; } catch (e) {}
+  function tono(frec, dur = 0.15, tipo = "sine", cuando = 0, vol = 0.14) {
+    if (mudo) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audio.currentTime + cuando, o = audio.createOscillator(), g = audio.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(frec, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const notas = (lista, tipo = "triangle", paso = 0.1, dur = 0.25) => lista.forEach((f, i) => tono(f, dur, tipo, i * paso));
+  const sonido = {
+    click: () => tono(620, 0.07, "triangle", 0, 0.1),
+    tick: () => tono(1400, 0.025, "square", 0, 0.025),
+    pin: () => { tono(900, 0.08); tono(1350, 0.12, "sine", 0.06); },
+    abrir: () => notas([392, 523, 659], "sine", 0.12, 0.4),
+    bien: () => notas([523, 659, 784, 1047]),
+    medio: () => notas([523, 659, 784], "triangle", 0.12),
+    mal: () => notas([392, 311], "sine", 0.18, 0.35),
+    final: () => notas([523, 659, 784, 1047, 784, 1047, 1319], "triangle", 0.13, 0.35)
+  };
+
+  // ---------- confeti ----------
+  const COLORES = ["#e2412e", "#141414", "#ffffff", "#ffc83d"];
+  function confeti(cant = 120, extra = {}) {
+    if (typeof confetti !== "function") return;
+    confetti({ particleCount: cant, spread: 80, origin: { y: 0.7 }, colors: COLORES, disableForReducedMotion: true, ...extra });
+  }
+  function fiesta() {
+    const fin = Date.now() + 1800;
+    (function cuadro() {
+      confeti(6, { angle: 60, spread: 55, origin: { x: 0, y: 0.8 } });
+      confeti(6, { angle: 120, spread: 55, origin: { x: 1, y: 0.8 } });
+      if (Date.now() < fin) requestAnimationFrame(cuadro);
+    })();
   }
 
   // ---------- sobre y carta ----------
@@ -85,9 +116,10 @@
   function leerCarta() { mostrar("carta"); }
 
   $("#btnSobre").addEventListener("click", () => {
+    sonido.abrir();
     leerCarta();
   });
-  $("#btnAlJuego").addEventListener("click", () => mostrar("intro"));
+  $("#btnAlJuego").addEventListener("click", () => { sonido.click(); mostrar("intro"); });
   $("#btnReleer").addEventListener("click", leerCarta);
 
   // ---------- juego ----------
@@ -120,6 +152,7 @@
       capaGuess.clearLayers();
       L.circleMarker(guess, { radius: 9, color: "#1a1a1a", fillColor: "#e0483e", fillOpacity: 1, weight: 3 }).addTo(capaGuess);
       $("#notaMapa").textContent = "Podés moverlo tocando en otro lado";
+      sonido.pin();
       actualizarBoton();
     });
   }
@@ -196,6 +229,9 @@
     slider.disabled = true;
     document.querySelectorAll(".ajustes button").forEach((b) => (b.disabled = true));
     $("#resultado").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (pts >= 800) { sonido.bien(); confeti(160); }
+    else if (pts >= 500) { sonido.medio(); confeti(50, { spread: 60 }); }
+    else sonido.mal();
   }
 
   function siguiente() {
@@ -222,16 +258,26 @@
     });
     $("#mensajeFinal").textContent = D.mensajeFinal || "";
     mostrar("final");
+    sonido.final();
+    fiesta();
   }
 
-  slider.addEventListener("input", actualizarFecha);
+  slider.addEventListener("input", () => { actualizarFecha(); sonido.tick(); });
   document.querySelectorAll(".ajustes button").forEach((b) =>
     b.addEventListener("click", () => {
       const v = Math.min(Number(slider.max), Math.max(0, Number(slider.value) + Number(b.dataset.d)));
-      slider.value = v; actualizarFecha();
+      slider.value = v; actualizarFecha(); sonido.tick();
     })
   );
-  $("#btnEmpezar").addEventListener("click", empezar);
+  $("#btnEmpezar").addEventListener("click", () => { sonido.click(); empezar(); });
+  $("#btnOtra").addEventListener("click", () => sonido.click());
+  $("#btnSiguiente").addEventListener("click", () => sonido.click());
+  function pintarMudo() { $("#btnMudo").textContent = mudo ? "sonido: no" : "sonido: sí"; }
+  $("#btnMudo").addEventListener("click", () => {
+    mudo = !mudo; pintarMudo(); sonido.click();
+    try { localStorage.setItem("mudo", mudo ? "1" : "0"); } catch (e) {}
+  });
+  pintarMudo();
   $("#btnAdivinar").addEventListener("click", adivinar);
   $("#btnSiguiente").addEventListener("click", siguiente);
   $("#btnOtra").addEventListener("click", empezar);

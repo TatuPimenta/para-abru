@@ -120,3 +120,5 @@ input[type=range] { width: 100%; accent-color: var(--rojo); height: 28px; }
 .cancion:focus-visible { outline: 3px solid var(--rojo); outline-offset: 3px; }
 .reproductor { width: 100%; }
 .reproductor iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; display: block; }
+.marcador { align-items: center; }
+.link.chico { font-size: 14px; color: var(--gris); padding: 10px; }
