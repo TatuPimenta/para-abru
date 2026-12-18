@@ -47,7 +47,37 @@
   // ---------- sobre y carta ----------
   $("#nombreSobre").textContent = D.nombre;
   $("#saludo").textContent = D.carta.saludo;
-  D.carta.parrafos.forEach((t) => { const p = document.createElement("p"); p.textContent = t; $("#parrafos").appendChild(p); });
+  D.carta.parrafos.forEach((t) => {
+    const p = document.createElement("p"); p.textContent = t; $("#parrafos").appendChild(p);
+    if (/canci[oó]n/i.test(t) && D.canciones) $("#parrafos").appendChild(crearCanciones());
+  });
+
+  function crearCanciones() {
+    const caja = document.createElement("div");
+    caja.className = "canciones";
+    const reproductor = document.createElement("div");
+    reproductor.className = "reproductor";
+    D.canciones.forEach((c) => {
+      const b = document.createElement("button");
+      b.className = "cancion";
+      const t = document.createElement("b"); t.textContent = c.titulo;
+      const a = document.createElement("span"); a.textContent = c.artista;
+      b.append("▶", t, a);
+      b.addEventListener("click", () => {
+        caja.querySelectorAll(".cancion").forEach((x) => x.classList.toggle("sonando", x === b));
+        reproductor.innerHTML = "";
+        const f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(c.youtube) + "?autoplay=1";
+        f.title = c.titulo + " – " + c.artista;
+        f.allow = "autoplay; encrypted-media";
+        f.allowFullscreen = true;
+        reproductor.appendChild(f);
+      });
+      caja.appendChild(b);
+    });
+    caja.appendChild(reproductor);
+    return caja;
+  }
   $("#despedida").textContent = D.carta.despedida;
   $("#firma").textContent = D.carta.firma;
   document.querySelectorAll(".carta p").forEach((p) => { if (!p.textContent.trim()) p.remove(); });

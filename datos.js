@@ -35,6 +35,12 @@ window.DATOS = {
     firma: "Tatu."
   },
 
+  // Canciones: aparecen debajo del párrafo que las menciona (el que dice "canción")
+  canciones: [
+    { titulo: "Your Song", artista: "Elton John", youtube: "FT3D1Cu6g10" },
+    { titulo: "Words", artista: "Bee Gees", youtube: "UmoAMZg8MvI" }
+  ],
+
   // ------------------------------------------------------------------
   //  LAS FOTOS DEL JUEGO  (el orden se mezcla en cada partida)
   //  - archivo:  nombre del archivo dentro de la carpeta "fotos"
