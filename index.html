@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>para abru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- 1. INICIO -->
+<section id="sobre" class="pantalla activa rojo">
+  <p class="arriba">una carta y un jueguito</p>
+  <h1>para<br><span id="nombreSobre"></span></h1>
+  <button class="boton claro" id="btnSobre">abrir</button>
+</section>
+
+<!-- 2. CARTA -->
+<section id="carta" class="pantalla">
+  <article class="carta">
+    <p id="saludo"></p>
+    <div id="parrafos"></div>
+    <p id="despedida"></p>
+    <p class="firma" id="firma"></p>
+  </article>
+  <button class="boton" id="btnAlJuego">ir al jueguito</button>
+</section>
+
+<!-- 3. INTRO DEL JUEGO -->
+<section id="intro" class="pantalla">
+  <div class="texto">
+    <h1>¿te acordás?</h1>
+    <p>Son fotos nuestras. En cada una tenés que adivinar en qué mes la sacamos y dónde estábamos. Cuanto más cerca, más puntos (máximo 1000 por foto).</p>
+    <button class="boton" id="btnEmpezar">empezar</button>
+  </div>
+</section>
+
+<!-- 4. RONDA -->
+<section id="ronda" class="pantalla">
+  <header class="marcador">
+    <span id="numRonda"></span>
+    <span id="totalPuntos"></span>
+  </header>
+  <div class="ronda-grid">
+    <img id="foto" class="foto" alt="foto nuestra">
+    <div class="panel">
+      <div class="bloque">
+        <h2>¿cuándo?</h2>
+        <p class="fecha-elegida" id="fechaElegida"></p>
+        <input type="range" id="slider" min="0" max="100" step="1" aria-label="mes">
+        <div class="ajustes">
+          <button data-d="-12">−1 año</button><button data-d="-1">−1 mes</button>
+          <button data-d="1">+1 mes</button><button data-d="12">+1 año</button>
+        </div>
+      </div>
+      <div class="bloque" id="bloqueMapa">
+        <h2>¿dónde?</h2>
+        <div id="mapa"></div>
+        <p class="nota" id="notaMapa">Tocá el mapa para poner tu pin</p>
+      </div>
+      <button class="boton" id="btnAdivinar">listo</button>
+
+      <div class="resultado" id="resultado" hidden>
+        <p class="pts"><span id="ptsRonda"></span> <small>/ 1000</small></p>
+        <p id="resFecha"></p>
+        <p id="resLugar"></p>
+        <p class="recuerdo" id="resRecuerdo"></p>
+        <button class="boton" id="btnSiguiente">siguiente</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. FINAL -->
+<section id="final" class="pantalla rojo">
+  <div class="texto ancho">
+    <h1 id="finalTitulo"></h1>
+    <p class="pts grande"><span id="finalPuntos"></span> <small id="finalMax"></small></p>
+    <ul class="resumen" id="resumen"></ul>
+    <p id="mensajeFinal"></p>
+    <div class="botones">
+      <button class="boton" id="btnOtra">jugar de nuevo</button>
+      <button class="link" id="btnReleer">volver a leer la carta</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="datos.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
